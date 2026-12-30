@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Foley — biblioteca de sonidos</title>
+<meta name="description" content="64 sonidos de foley en alta calidad. Pulsa y suena.">
+<meta name="theme-color" content="#0b0d11">
+<link rel="apple-touch-icon" href="icon.png">
+<style>
+:root{
+  --bg:#0b0d11; --panel:#14181f; --panel2:#1b2029; --line:#252b36;
+  --ink:#f3f5f8; --muted:#8d97a6; --accent:#f7b23b; --accent-dim:#3a2c12;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 50% -10%, #1a2030 0%, var(--bg) 55%) no-repeat, var(--bg);
+  color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  padding:0 0 calc(84px + env(safe-area-inset-bottom)); min-height:100vh;
+}
+header{padding:34px 20px 6px; max-width:1080px; margin:0 auto}
+.kicker{font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--accent); font-weight:700}
+h1{font-size:clamp(38px,11vw,64px); line-height:.95; margin:10px 0 8px; letter-spacing:-.02em; font-weight:800}
+.sub{color:var(--muted); font-size:15px; line-height:1.5; margin:0; max-width:52ch}
+.sub b{color:var(--ink); font-weight:600}
+.controls{position:sticky; top:0; z-index:20; padding:14px 20px 10px; margin-top:14px;
+  background:linear-gradient(180deg, rgba(11,13,17,.96) 60%, rgba(11,13,17,.75) 100%);
+  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+.searchrow{max-width:1080px; margin:0 auto; display:flex; gap:10px; align-items:center}
+input[type=search]{flex:1; min-width:0; background:var(--panel); border:1px solid var(--line); color:var(--ink);
+  border-radius:12px; padding:12px 14px; font-size:16px; outline:none}
+input[type=search]:focus{border-color:#3b4658}
+input[type=search]::placeholder{color:#6b7484}
+.chips{max-width:1080px; margin:10px auto 0; display:flex; gap:8px; overflow-x:auto; padding-bottom:2px;
+  scrollbar-width:none; -webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto; border:1px solid var(--line); background:var(--panel); color:var(--muted);
+  border-radius:999px; padding:8px 14px; font-size:13.5px; font-weight:600; cursor:pointer; white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--accent); border-color:var(--accent); color:#1a1204}
+main{max-width:1080px; margin:0 auto; padding:18px 20px 0}
+.count{color:var(--muted); font-size:13px; margin:2px 0 14px}
+.grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(154px,1fr)); gap:10px}
+.card{position:relative; display:flex; flex-direction:column; justify-content:space-between; gap:14px;
+  min-height:98px; padding:14px 14px 12px; background:var(--panel); border:1px solid var(--line);
+  border-radius:16px; cursor:pointer; text-align:left; color:var(--ink); overflow:hidden;
+  transition:transform .08s ease, border-color .15s ease, background .15s ease}
+.card:active{transform:scale(.98)}
+.card .nm{font-size:15px; font-weight:650; line-height:1.25; letter-spacing:-.01em; padding-right:26px; overflow-wrap:anywhere}
+.card .meta{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted)}
+.card .cat{display:flex; align-items:center; gap:6px; text-transform:uppercase; letter-spacing:.1em; font-size:10px; font-weight:700}
+.dot{width:6px;height:6px;border-radius:50%;background:#4b5666;display:inline-block}
+.card.on{background:var(--panel2); border-color:var(--accent)}
+.card.on .dot{background:var(--accent)}
+.card.on .nm{color:#fff}
+.eq{display:flex; align-items:flex-end; gap:2px; height:14px; opacity:0; transition:opacity .15s}
+.card.on .eq{opacity:1}
+.eq i{display:block; width:3px; background:var(--accent); border-radius:2px; animation:bar .9s ease-in-out infinite}
+.eq i:nth-child(1){height:6px; animation-delay:-.2s}
+.eq i:nth-child(2){height:12px; animation-delay:-.5s}
+.eq i:nth-child(3){height:8px; animation-delay:-.1s}
+.eq i:nth-child(4){height:13px; animation-delay:-.35s}
+@keyframes bar{0%,100%{transform:scaleY(.35)}50%{transform:scaleY(1)}}
+.prog{position:absolute; left:0; bottom:0; height:2px; width:0; background:var(--accent); opacity:0}
+.card.on .prog{opacity:1}
+.dl{position:absolute; top:10px; right:10px; width:30px; height:30px; display:grid; place-items:center;
+  border-radius:9px; color:#6b7484; text-decoration:none; font-size:15px}
+.dl:hover{background:#222834; color:var(--ink)}
+.dl svg{width:15px;height:15px}
+.empty{color:var(--muted); padding:40px 0; text-align:center}
+.bar{position:fixed; left:0; right:0; bottom:0; z-index:30; padding:10px 20px calc(10px + env(safe-area-inset-bottom));
+  background:linear-gradient(0deg, rgba(11,13,17,.98) 40%, rgba(11,13,17,.6) 100%); border-top:1px solid var(--line)}
+.bar .in{max-width:1080px; margin:0 auto; display:flex; gap:10px; align-items:center}
+.btn{border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:12px;
+  padding:12px 16px; font-size:14px; font-weight:650; cursor:pointer; display:flex; align-items:center; gap:8px}
+.btn.primary{background:var(--accent); border-color:var(--accent); color:#1a1204}
+.btn:active{transform:scale(.98)}
+.now{flex:1; min-width:0; font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+.now b{color:var(--ink); font-weight:600}
+footer{max-width:1080px; margin:34px auto 0; padding:0 20px; color:var(--muted); font-size:12.5px; line-height:1.6}
+footer a{color:#a9b4c4}
+details{margin-top:10px}
+summary{cursor:pointer; color:#a9b4c4}
+.credits{columns:2; column-gap:24px; font-size:11.5px; margin-top:10px}
+@media (max-width:560px){.credits{columns:1}}
+.credits div{break-inside:avoid; margin-bottom:6px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">Biblioteca de sonidos</div>
+  <h1>Foley</h1>
+  <p class="sub"><b>64 sonidos</b> de efectos de sala en alta calidad, en 10 familias: puertas, pasos, golpes, casa, naturaleza, ciudad, cine. Pulsa uno y suena. Vuelve a pulsarlo para pararlo.</p>
+</header>
+
+<div class="controls">
+  <div class="searchrow">
+    <input id="q" type="search" placeholder="Buscar: puerta, lluvia, pasos…" autocomplete="off" aria-label="Buscar sonido">
+  </div>
+  <div class="chips" id="chips" role="group" aria-label="Familias de sonidos"></div>
+</div>
+
+<main>
+  <div class="count" id="count"></div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>Nada con ese nombre. Prueba otra palabra.</div>
+</main>
+
+<div class="bar"><div class="in">
+  <div class="now" id="now">Sin reproducir</div>
+  <button class="btn" id="rand" type="button">Aleatorio</button>
+  <button class="btn primary" id="stop" type="button">Parar</button>
+</div></div>
+
+<footer>
+  <div>Sonidos de <a href="https://freesound.org" target="_blank" rel="noopener">Freesound</a>, todos con licencia <b>CC0</b> (dominio público: úsalos como quieras, sin pedir permiso). Normalizados de volumen y recortados para que suenen igual de fuertes al pulsarlos.</div>
+  <details>
+    <summary>Créditos y origen de cada sonido</summary>
+    <div class="credits" id="credits"></div>
+  </details>
+</footer>
+
+<script>
+const SONIDOS=[{"id":"puerta-abrir","n":"Abrir y cerrar la puerta","c":"Puertas","d":2.87,"f":"puerta-abrir.mp3","t":"Wooden door open-close","a":"Ryding","p":"https://freesound.org/s/125958/"},{"id":"cerradura","n":"Cerradura","c":"Puertas","d":1.0,"f":"cerradura.mp3","t":"Door Lock.wav","a":"dster777","p":"https://freesound.org/s/344551/"},{"id":"golpes-puerta","n":"Golpes en la puerta","c":"Puertas","d":1.77,"f":"golpes-puerta.mp3","t":"26.07.26- Knocking on Wooden Door 6","a":"Valerie-Vivegnis","p":"https://freesound.org/s/865364/"},{"id":"llaves","n":"Llaves","c":"Puertas","d":1.25,"f":"llaves.mp3","t":"MUS136_YSwanson+ARaneses_Week2 KeysJingleJangle.wav","a":"araneses","p":"https://freesound.org/s/617439/"},{"id":"portazo","n":"Portazo","c":"Puertas","d":1.91,"f":"portazo.mp3","t":"Bedroom Door Slam Open_medium hit.wav","a":"tlcolbe","p":"https://freesound.org/s/406641/"},{"id":"puerta-chirrido","n":"Puerta que chirría","c":"Puertas","d":3.63,"f":"puerta-chirrido.mp3","t":"Heavy Door Creaking_05.wav","a":"rambler52","p":"https://freesound.org/s/455324/"},{"id":"timbre","n":"Timbre de casa","c":"Puertas","d":5.72,"f":"timbre.mp3","t":"Doorbell from Inside of the House","a":"srorie2","p":"https://freesound.org/s/786690/"},{"id":"pasos-corriendo","n":"Corriendo","c":"Pasos","d":8.4,"f":"pasos-corriendo.mp3","t":"Footsteps running on the floor.mp3","a":"Caitlin_100","p":"https://freesound.org/s/365617/"},{"id":"pasos-grava","n":"Pasos en grava","c":"Pasos","d":2.59,"f":"pasos-grava.mp3","t":"Hiking Boot Footsteps on Gravel","a":"Fission9","p":"https://freesound.org/s/521588/"},{"id":"pasos-hierba","n":"Pasos en la hierba","c":"Pasos","d":4.05,"f":"pasos-hierba.mp3","t":"Hiking Boot Footsteps on Grass","a":"Fission9","p":"https://freesound.org/s/521587/"},{"id":"pasos-madera","n":"Pasos en madera","c":"Pasos","d":5.81,"f":"pasos-madera.mp3","t":"Footsteps on Wooden Floor.aif","a":"ftpalad","p":"https://freesound.org/s/119914/"},{"id":"pasos-piedra","n":"Pasos en piedra","c":"Pasos","d":6.71,"f":"pasos-piedra.mp3","t":"Footsteps - Stone, Rock, Concrete, Cement","a":"SecureSubset","p":"https://freesound.org/s/813622/"},{"id":"tacones","n":"Tacones","c":"Pasos","d":9.49,"f":"tacones.mp3","t":"Walking in High Heels","a":"NachtmahrTV","p":"https://freesound.org/s/571801/"},{"id":"cristal-roto","n":"Cristal roto","c":"Golpes","d":0.95,"f":"cristal-roto.mp3","t":"Hard Glass Break 2","a":"ElevatorFan2020","p":"https://freesound.org/s/861043/"},{"id":"golpe-madera","n":"Golpe en madera","c":"Golpes","d":0.48,"f":"golpe-madera.mp3","t":"wood block","a":"thomasjaunism","p":"https://freesound.org/s/218461/"},{"id":"golpe-metal","n":"Golpe en metal","c":"Golpes","d":1.37,"f":"golpe-metal.mp3","t":"bicycle impact floor or ground fall metal hit rattly.flac","a":"kyles","p":"https://freesound.org/s/453764/"},{"id":"martillo","n":"Martillo","c":"Golpes","d":1.4,"f":"martillo.mp3","t":"Outside Hammer","a":"sgrowe","p":"https://freesound.org/s/342542/"},{"id":"papel-arrugar","n":"Papel arrugado","c":"Golpes","d":0.65,"f":"papel-arrugar.mp3","t":"Paper Crumple 1","a":"WasabiWielder","p":"https://freesound.org/s/334201/"},{"id":"pasar-pagina","n":"Pasar la página","c":"Golpes","d":0.97,"f":"pasar-pagina.mp3","t":"Page Turn 03","a":"LilMati","p":"https://freesound.org/s/397550/"},{"id":"taza-mesa","n":"Taza en la mesa","c":"Golpes","d":0.35,"f":"taza-mesa.mp3","t":"Cup.wav","a":"pbharri","p":"https://freesound.org/s/426364/"},{"id":"vasos-brindis","n":"Vasos que chocan","c":"Golpes","d":0.62,"f":"vasos-brindis.mp3","t":"Glass Clink Free","a":"AardsReal","p":"https://freesound.org/s/842180/"},{"id":"cremallera","n":"Cremallera","c":"Objetos","d":1.59,"f":"cremallera.mp3","t":"Zipper 3 close.flac","a":"Sadiquecat","p":"https://freesound.org/s/688589/"},{"id":"camara-foto","n":"Cámara de fotos","c":"Objetos","d":1.72,"f":"camara-foto.mp3","t":"Contarex camera shutter.wav","a":"Tonik1105","p":"https://freesound.org/s/520684/"},{"id":"boligrafo","n":"Escribir a mano","c":"Objetos","d":9.62,"f":"boligrafo.mp3","t":"writing - pen - wide 01.wav","a":"Anthousai","p":"https://freesound.org/s/337087/"},{"id":"interruptor","n":"Interruptor de la luz","c":"Objetos","d":0.23,"f":"interruptor.mp3","t":"Light Switch on","a":"Philip_Berger","p":"https://freesound.org/s/788643/"},{"id":"monedas","n":"Monedas","c":"Objetos","d":4.98,"f":"monedas.mp3","t":"Coins Fall 7.mp3","a":"belanhud","p":"https://freesound.org/s/537930/"},{"id":"reloj-tic-tac","n":"Reloj de pared","c":"Objetos","d":3.96,"f":"reloj-tic-tac.mp3","t":"Clock Ticks (Loopable!)","a":"se2001","p":"https://freesound.org/s/511967/"},{"id":"teclado","n":"Teclado","c":"Objetos","d":9.5,"f":"teclado.mp3","t":"Keyboard typing sounds: modded Omnikey 101","a":"zrrion","p":"https://freesound.org/s/685984/"},{"id":"hervir","n":"Agua hirviendo","c":"Casa","d":3.69,"f":"hervir.mp3","t":"Water Boiling on an induction oven","a":"karlaxelus","p":"https://freesound.org/s/752391/"},{"id":"despertador","n":"Despertador","c":"Casa","d":6.9,"f":"despertador.mp3","t":"alarm_clock.wav","a":"xyzr_kx","p":"https://freesound.org/s/14262/"},{"id":"grifo","n":"Grifo abierto","c":"Casa","d":5.99,"f":"grifo.mp3","t":"Closing water tap","a":"grizzlypwn","p":"https://freesound.org/s/347941/"},{"id":"sarten","n":"Sartén","c":"Casa","d":8.22,"f":"sarten.mp3","t":"Water; sizzling_1-2.aif","a":"domrodrig","p":"https://freesound.org/s/119116/"},{"id":"telefono-antiguo","n":"Teléfono sonando","c":"Casa","d":1.66,"f":"telefono-antiguo.mp3","t":"Telephone ringtone","a":"Raclure","p":"https://freesound.org/s/458866/"},{"id":"verter-agua","n":"Verter agua","c":"Casa","d":4.62,"f":"verter-agua.mp3","t":"pouring with two drips at the end","a":"Mafon2","p":"https://freesound.org/s/330025/"},{"id":"arroyo","n":"Arroyo","c":"Naturaleza","d":12.48,"f":"arroyo.mp3","t":"Close-Up Stream Droplets – Flowing Water Details","a":"NikoletB","p":"https://freesound.org/s/846435/"},{"id":"chimenea","n":"Chimenea","c":"Naturaleza","d":5.0,"f":"chimenea.mp3","t":"Fire Crackling - Cozy Campfire y Fireplace SFX","a":"LilMati","p":"https://freesound.org/s/714566/"},{"id":"grillos","n":"Grillos de noche","c":"Naturaleza","d":11.93,"f":"grillos.mp3","t":"Night ambient with crickets and baby 48000 Hz 24 bit Stereo.wav","a":"diogorusso","p":"https://freesound.org/s/612592/"},{"id":"lluvia","n":"Lluvia","c":"Naturaleza","d":10.46,"f":"lluvia.mp3","t":"Rain Underneath Umbrella","a":"TariqMK","p":"https://freesound.org/s/497151/"},{"id":"olas","n":"Olas del mar","c":"Naturaleza","d":6.04,"f":"olas.mp3","t":"Surf.","a":"Luisa_Sanchez","p":"https://freesound.org/s/813422/"},{"id":"pajaros","n":"Pájaros","c":"Naturaleza","d":13.12,"f":"pajaros.mp3","t":"Krucifix Productions birds chirping in the unknown.wav","a":"Krucifix444","p":"https://freesound.org/s/442989/"},{"id":"trueno","n":"Trueno","c":"Naturaleza","d":10.0,"f":"trueno.mp3","t":"thunder rumble 1.wav","a":"FenrirFangs","p":"https://freesound.org/s/234736/"},{"id":"viento","n":"Viento","c":"Naturaleza","d":12.99,"f":"viento.mp3","t":"Strong Wind Recorded with Soundfield Microphone Manchester 1","a":"keirofinch","p":"https://freesound.org/s/376535/"},{"id":"caballo","n":"Caballo al galope","c":"Animales","d":2.66,"f":"caballo.mp3","t":"Horse Gallop - Loopable.mp3","a":"HebronTheatre","p":"https://freesound.org/s/197212/"},{"id":"cuervo","n":"Cuervo","c":"Animales","d":0.63,"f":"cuervo.mp3","t":"Crow Caw","a":"qubodup","p":"https://freesound.org/s/813115/"},{"id":"gato","n":"Gato","c":"Animales","d":1.54,"f":"gato.mp3","t":"cat meow","a":"tuberatanka","p":"https://freesound.org/s/110011/"},{"id":"gaviotas","n":"Gaviotas","c":"Animales","d":5.72,"f":"gaviotas.mp3","t":"R01-71-Close up Seagull.wav","a":"craigsmith","p":"https://freesound.org/s/479595/"},{"id":"perro","n":"Perro ladrando","c":"Animales","d":1.21,"f":"perro.mp3","t":"Dog Barking Distance - 1.wav","a":"SpaceJoe","p":"https://freesound.org/s/485962/"},{"id":"motor-arranque","n":"Arrancar el motor","c":"Ciudad","d":2.52,"f":"motor-arranque.mp3","t":"SFX_Car_Engine_Outside_Start.wav","a":"GiocoSound","p":"https://freesound.org/s/401558/"},{"id":"claxon","n":"Claxon","c":"Ciudad","d":3.2,"f":"claxon.mp3","t":"Car Horn Honk.wav","a":"DeVern","p":"https://freesound.org/s/349922/"},{"id":"coche-pasa","n":"Coche que pasa","c":"Ciudad","d":3.08,"f":"coche-pasa.mp3","t":"car passing by in distance","a":"PhilllChabbb","p":"https://freesound.org/s/268865/"},{"id":"frenos","n":"Frenos","c":"Ciudad","d":5.06,"f":"frenos.mp3","t":"slow_moving_car_wintertyres_braking","a":"Jupo_22","p":"https://freesound.org/s/839068/"},{"id":"multitud","n":"Murmullo de gente","c":"Ciudad","d":12.8,"f":"multitud.mp3","t":"talking crowd","a":"nincamindza07","p":"https://freesound.org/s/845919/"},{"id":"sirena","n":"Sirena","c":"Ciudad","d":8.54,"f":"sirena.mp3","t":"Ambulance Siren Passing By","a":"Qvantor","p":"https://freesound.org/s/882918/"},{"id":"bici-timbre","n":"Timbre de bici","c":"Ciudad","d":1.45,"f":"bici-timbre.mp3","t":"bicycle-bell_19.wav","a":"newagesoup","p":"https://freesound.org/s/383631/"},{"id":"tren","n":"Tren","c":"Ciudad","d":11.03,"f":"tren.mp3","t":"Trains passing in Helsinki - xy -9.wav","a":"jakobhandersen","p":"https://freesound.org/s/482205/"},{"id":"aplausos","n":"Aplausos","c":"Personas","d":10.42,"f":"aplausos.mp3","t":"Medium Crowd Applause 01.wav","a":"AudioSea","p":"https://freesound.org/s/583130/"},{"id":"latido","n":"Latido","c":"Personas","d":3.85,"f":"latido.mp3","t":"heart beat lav mic","a":"martian","p":"https://freesound.org/s/787636/"},{"id":"respiracion","n":"Respiración","c":"Personas","d":9.98,"f":"respiracion.mp3","t":"breathing.wav","a":"Unstoppable0","p":"https://freesound.org/s/361869/"},{"id":"tela","n":"Ropa","c":"Personas","d":4.14,"f":"tela.mp3","t":"Clothing Ruffle 03-1.wav","a":"WhiteFire43","p":"https://freesound.org/s/641381/"},{"id":"campana","n":"Campana","c":"Cine","d":1.63,"f":"campana.mp3","t":"Tiny Bell Ringing","a":"TheBuilder15","p":"https://freesound.org/s/384582/"},{"id":"sub-drop","n":"Caída de graves","c":"Cine","d":2.79,"f":"sub-drop.mp3","t":"Synth Bass Drop Impact","a":"AlexLane","p":"https://freesound.org/s/475005/"},{"id":"impacto-cine","n":"Impacto de cine","c":"Cine","d":3.7,"f":"impacto-cine.mp3","t":"PLASMA IMPACT TWO","a":"johnjohnfm","p":"https://freesound.org/s/804682/"},{"id":"riser","n":"Riser","c":"Cine","d":7.72,"f":"riser.mp3","t":"soneproject__rise-crashandreverse.wav","a":"escortmarius","p":"https://freesound.org/s/344886/"},{"id":"whoosh","n":"Whoosh","c":"Cine","d":2.54,"f":"whoosh.mp3","t":"Whoosh Swirl Spinning","a":"Qvantor","p":"https://freesound.org/s/877983/"}];
+const CATS=["Puertas", "Pasos", "Golpes", "Objetos", "Casa", "Naturaleza", "Animales", "Ciudad", "Personas", "Cine"];
+let audio=new Audio(); audio.preload='auto';
+let cur=null, raf=0;
+const grid=document.getElementById('grid'), chipsEl=document.getElementById('chips'),
+      q=document.getElementById('q'), countEl=document.getElementById('count'),
+      nowEl=document.getElementById('now'), emptyEl=document.getElementById('empty');
+
+let cat='Todos';
+const allChips=['Todos',...CATS];
+chipsEl.innerHTML=allChips.map(c=>`<button class="chip" type="button" aria-pressed="${c===cat}" data-c="${c}">${c}</button>`).join('');
+chipsEl.addEventListener('click',e=>{
+  const b=e.target.closest('.chip'); if(!b) return;
+  cat=b.dataset.c;
+  [...chipsEl.children].forEach(x=>x.setAttribute('aria-pressed', x.dataset.c===cat));
+  render();
+});
+q.addEventListener('input',render);
+
+function fmt(s){return s<10? s.toFixed(1).replace('.',',')+' s' : Math.round(s)+' s';}
+
+function render(){
+  const term=q.value.trim().toLowerCase();
+  const list=SONIDOS.filter(s=>(cat==='Todos'||s.c===cat) &&
+    (!term || (s.n+' '+s.c).toLowerCase().includes(term)));
+  grid.innerHTML=list.map(s=>`
+    <div class="card" role="button" tabindex="0" data-id="${s.id}" aria-label="${s.n}">
+      <a class="dl" href="${s.f}" download title="Descargar" aria-label="Descargar ${s.n}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 11 5 5 5-5"/><path d="M4 21h16"/></svg>
+      </a>
+      <div class="nm">${s.n}</div>
+      <div class="meta">
+        <span class="cat"><span class="dot"></span>${s.c}</span>
+        <span style="display:flex;align-items:center;gap:8px">${fmt(s.d)}
+          <span class="eq"><i></i><i></i><i></i><i></i></span>
+        </span>
+      </div>
+      <span class="prog"></span>
+    </div>`).join('');
+  countEl.textContent=`${list.length} ${list.length===1?'sonido':'sonidos'}`+(cat!=='Todos'||term?'':' · todos');
+  emptyEl.hidden=list.length>0;
+  if(cur){const el=grid.querySelector(`[data-id="${cur.id}"]`); if(el) el.classList.add('on');}
+}
+
+function setOn(id){
+  grid.querySelectorAll('.card.on').forEach(e=>{e.classList.remove('on'); e.querySelector('.prog').style.width='0';});
+  if(id){const el=grid.querySelector(`[data-id="${id}"]`); if(el) el.classList.add('on');}
+}
+function stopAll(){
+  audio.pause(); audio.currentTime=0; cancelAnimationFrame(raf);
+  cur=null; setOn(null); nowEl.innerHTML='Sin reproducir';
+}
+function play(s){
+  if(cur && cur.id===s.id && !audio.paused){ stopAll(); return; }
+  audio.pause(); cancelAnimationFrame(raf);
+  audio=new Audio(s.f); audio.preload='auto';
+  cur=s; setOn(s.id);
+  nowEl.innerHTML='Suena: <b>'+s.n+'</b>';
+  audio.addEventListener('timeupdate',()=>{
+    const el=grid.querySelector(`[data-id="${s.id}"]`);
+    if(el && audio.duration) el.querySelector('.prog').style.width=(audio.currentTime/audio.duration*100)+'%';
+  });
+  audio.addEventListener('ended',()=>{ setOn(null); nowEl.innerHTML='Sin reproducir'; cur=null; });
+  audio.play().catch(()=>{ nowEl.textContent='No se pudo reproducir. Toca otra vez.'; });
+}
+grid.addEventListener('click',e=>{
+  if(e.target.closest('.dl')) return;
+  const c=e.target.closest('.card'); if(!c) return;
+  const s=SONIDOS.find(x=>x.id===c.dataset.id); if(s) play(s);
+});
+grid.addEventListener('keydown',e=>{
+  if(e.key!=='Enter' && e.key!==' ') return;
+  const c=e.target.closest('.card'); if(!c) return; e.preventDefault();
+  const s=SONIDOS.find(x=>x.id===c.dataset.id); if(s) play(s);
+});
+document.getElementById('stop').addEventListener('click',stopAll);
+document.getElementById('rand').addEventListener('click',()=>{
+  const vis=[...grid.querySelectorAll('.card')];
+  if(!vis.length) return;
+  const c=vis[Math.floor(Math.random()*vis.length)];
+  const s=SONIDOS.find(x=>x.id===c.dataset.id); play(s);
+  c.scrollIntoView({block:'center',behavior:'smooth'});
+});
+document.getElementById('credits').innerHTML=SONIDOS.map(s=>
+  `<div><a href="${s.p}" target="_blank" rel="noopener">${s.n}</a> — «${s.t}» de ${s.a} (CC0)</div>`).join('');
+render();
+</script>
+</body>
+</html>
