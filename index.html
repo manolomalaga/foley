@@ -47,8 +47,9 @@ main{max-width:1080px; margin:0 auto; padding:18px 20px 0}
   transition:transform .08s ease, border-color .15s ease, background .15s ease}
 .card:active{transform:scale(.98)}
 .card .nm{font-size:15px; font-weight:650; line-height:1.25; letter-spacing:-.01em; padding-right:26px; overflow-wrap:anywhere}
-.card .meta{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted)}
-.card .cat{display:flex; align-items:center; gap:6px; text-transform:uppercase; letter-spacing:.1em; font-size:10px; font-weight:700}
+.card .meta{display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12px; color:var(--muted); min-width:0}
+.card .meta>span:last-child{white-space:nowrap}
+.card .cat{display:flex; align-items:center; gap:6px; text-transform:uppercase; letter-spacing:.1em; font-size:10px; font-weight:700; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
 .dot{width:6px;height:6px;border-radius:50%;background:#4b5666;display:inline-block}
 .card.on{background:var(--panel2); border-color:var(--accent)}
 .card.on .dot{background:var(--accent)}
